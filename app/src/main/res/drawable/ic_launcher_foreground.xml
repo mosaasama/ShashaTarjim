@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer frame representing screen scan -->
+    <path
+        android:strokeColor="#5EEAD4"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M30,40 L30,32 Q30,28 34,28 L42,28 M66,28 L74,28 Q78,28 78,32 L78,40 M78,68 L78,76 Q78,80 74,80 L66,80 M42,80 L34,80 Q30,80 30,76 L30,68" />
+    <!-- Highlight pill inside screen -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M38,44 L70,44 Q74,44 74,48 L74,56 Q74,60 70,60 L54,60 L48,66 L48,60 L38,60 Q34,60 34,56 L34,48 Q34,44 38,44 Z" />
+    <!-- Stylized A / Arabic dot motif -->
+    <path
+        android:fillColor="#0B3D38"
+        android:pathData="M43,54 L47,47 L51,54 Z M57,49 L65,49 L65,52 L57,52 Z M57,54 L67,54 L67,57 L57,57 Z" />
+    <!-- Small bottom spark dot -->
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M62,67 A3.5,3.5 0 1,1 62,74 A3.5,3.5 0 1,1 62,67 Z" />
+</vector>

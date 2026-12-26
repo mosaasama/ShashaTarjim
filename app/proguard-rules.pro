@@ -1,0 +1,3 @@
+-keep class com.shashatarjim.app.model.** { *; }
+-keepattributes *Annotation*
+-dontwarn com.google.mlkit.**

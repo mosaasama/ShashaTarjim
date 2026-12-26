@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">شاشة ترجم</string>
+    <string name="app_subtitle">مترجم الشاشة واللهجات العامية أوفلاين</string>
+    <string name="accessibility_service_label">شاشة ترجم — قارئ الشاشة الفوري</string>
+    <string name="accessibility_service_description">يتيح للتطبيق قراءة النصوص الظاهرة على الشاشة ومواقعها الدقيقة لعرض الترجمة مباشرة فوق الكلمات بدون إنترنت. لا يتم إرسال أي بيانات خارج جهازك.</string>
+    <string name="notification_channel_name">الترجمة الفورية للشاشة</string>
+    <string name="notification_title">فقاعة شاشة ترجم نشطة</string>
+    <string name="notification_text">اضغط على الفقاعة العائمة لترجمة الشاشة مباشرة</string>
+    <string name="notification_stop">إيقاف</string>
+    <string name="notification_scan">ترجمة الآن</string>
+</resources>
