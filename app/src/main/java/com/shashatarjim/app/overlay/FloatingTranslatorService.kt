@@ -320,12 +320,38 @@ class FloatingTranslatorService : Service() {
         val settings = app.preferences.settings.value
         val engine = app.translationEngine
 
+        val effectiveSource = if (settings.sourceFilterMode == com.shashatarjim.app.model.SourceFilterMode.ONLY_SELECTED_LANGUAGE && settings.sourceLang != "auto") {
+            settings.sourceLang
+        } else {
+            "auto"
+        }
+
+        val blocksToTranslate = if (effectiveSource != "auto") {
+            withContext(Dispatchers.Default) {
+                blocks.filter { block ->
+                    com.shashatarjim.app.engine.TextNormalizer.detectLanguage(block.text) == effectiveSource
+                }
+            }
+        } else {
+            blocks
+        }
+
+        if (blocksToTranslate.isEmpty()) {
+            val langName = com.shashatarjim.app.model.LanguageCatalog.findByCode(effectiveSource).nameAr
+            Toast.makeText(
+                this,
+                "لم يتم العثور على نصوص باللغة المختارة ($langName) على الشاشة",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
         val overlayBoxes = withContext(Dispatchers.Default) {
-            blocks.map { block ->
+            blocksToTranslate.map { block ->
                 async {
                     val result = engine.translate(
                         rawText = block.text,
-                        requestedSourceLang = settings.sourceLang,
+                        requestedSourceLang = effectiveSource,
                         targetLang = settings.targetLang,
                         mode = settings.translationMode,
                         preferIraqiJilfi = settings.preferIraqiJilfiOutput
@@ -371,6 +397,12 @@ class FloatingTranslatorService : Service() {
             this.overlayOpacity = settings.overlayOpacity
             this.fontScale = settings.overlayFontScale
             this.highlightSlang = settings.highlightSlangOnOverlay
+            this.normalBgColorHex = settings.overlayBgColorHex
+            this.normalBorderColorHex = settings.overlayBorderColorHex
+            this.normalTextColorHex = settings.overlayTextColorHex
+            this.slangBgColorHex = settings.overlaySlangBgColorHex
+            this.slangBorderColorHex = settings.overlaySlangBorderColorHex
+            this.slangTextColorHex = settings.overlaySlangTextColorHex
         }
 
         root.addView(

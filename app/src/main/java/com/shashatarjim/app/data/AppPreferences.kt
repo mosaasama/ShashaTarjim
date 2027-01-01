@@ -26,7 +26,24 @@ class AppPreferences(context: Context) {
 
     private fun loadSettings(): AppSettings {
         val raw = prefs.getString("settings", null) ?: return AppSettings()
-        return runCatching { gson.fromJson(raw, AppSettings::class.java) }.getOrNull() ?: AppSettings()
+        val parsed = runCatching { gson.fromJson(raw, AppSettings::class.java) }.getOrNull() ?: return AppSettings()
+        val defaults = AppSettings()
+        return parsed.copy(
+            sourceLang = parsed.sourceLang.ifBlank { defaults.sourceLang },
+            targetLang = parsed.targetLang.ifBlank { defaults.targetLang },
+            sourceFilterMode = parsed.sourceFilterMode ?: defaults.sourceFilterMode,
+            translationMode = parsed.translationMode ?: defaults.translationMode,
+            captureMode = parsed.captureMode ?: defaults.captureMode,
+            overlayOpacity = if (parsed.overlayOpacity in 0.4f..1.0f) parsed.overlayOpacity else defaults.overlayOpacity,
+            overlayFontScale = if (parsed.overlayFontScale in 0.75f..1.45f) parsed.overlayFontScale else defaults.overlayFontScale,
+            overlayBgColorHex = parsed.overlayBgColorHex.ifBlank { defaults.overlayBgColorHex },
+            overlayBorderColorHex = parsed.overlayBorderColorHex.ifBlank { defaults.overlayBorderColorHex },
+            overlayTextColorHex = parsed.overlayTextColorHex.ifBlank { defaults.overlayTextColorHex },
+            overlaySlangBgColorHex = parsed.overlaySlangBgColorHex.ifBlank { defaults.overlaySlangBgColorHex },
+            overlaySlangBorderColorHex = parsed.overlaySlangBorderColorHex.ifBlank { defaults.overlaySlangBorderColorHex },
+            overlaySlangTextColorHex = parsed.overlaySlangTextColorHex.ifBlank { defaults.overlaySlangTextColorHex },
+            themeMode = parsed.themeMode ?: defaults.themeMode
+        )
     }
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
@@ -35,8 +52,39 @@ class AppPreferences(context: Context) {
         prefs.edit().putString("settings", gson.toJson(next)).apply()
     }
 
-    fun setSourceLang(code: String) = updateSettings { it.copy(sourceLang = code) }
+    fun setSourceLang(code: String) = updateSettings { s ->
+        val nextFilter = if (code == "auto") com.shashatarjim.app.model.SourceFilterMode.AUTO_ALL else s.sourceFilterMode
+        s.copy(sourceLang = code, sourceFilterMode = nextFilter)
+    }
+
     fun setTargetLang(code: String) = updateSettings { it.copy(targetLang = code) }
+
+    fun setSourceFilterMode(mode: com.shashatarjim.app.model.SourceFilterMode) = updateSettings { s ->
+        if (mode == com.shashatarjim.app.model.SourceFilterMode.ONLY_SELECTED_LANGUAGE && s.sourceLang == "auto") {
+            val fallbackSrc = if (s.targetLang == "en") "ar" else "en"
+            s.copy(sourceFilterMode = mode, sourceLang = fallbackSrc)
+        } else if (mode == com.shashatarjim.app.model.SourceFilterMode.AUTO_ALL) {
+            s.copy(sourceFilterMode = mode, sourceLang = "auto")
+        } else {
+            s.copy(sourceFilterMode = mode)
+        }
+    }
+
+    fun setThemeMode(mode: com.shashatarjim.app.model.ThemeMode) = updateSettings { it.copy(themeMode = mode) }
+
+    fun applyOverlayPreset(preset: com.shashatarjim.app.model.OverlayColorPreset) = updateSettings {
+        it.copy(
+            overlayBgColorHex = preset.bgHex,
+            overlayBorderColorHex = preset.borderHex,
+            overlayTextColorHex = preset.textHex,
+            overlaySlangBgColorHex = preset.slangBgHex,
+            overlaySlangBorderColorHex = preset.slangBorderHex,
+            overlaySlangTextColorHex = preset.slangTextHex
+        )
+    }
+
+    fun setOnboardingCompleted(completed: Boolean) = updateSettings { it.copy(hasCompletedOnboarding = completed) }
+
     fun setTranslationMode(mode: TranslationMode) = updateSettings { it.copy(translationMode = mode) }
     fun setCaptureMode(mode: CaptureEngineMode) = updateSettings { it.copy(captureMode = mode) }
 

@@ -45,6 +45,7 @@ import com.shashatarjim.app.ui.components.LanguagePickerSheet
 import com.shashatarjim.app.ui.screens.DictionaryScreen
 import com.shashatarjim.app.ui.screens.HomeScreen
 import com.shashatarjim.app.ui.screens.LanguagesScreen
+import com.shashatarjim.app.ui.screens.OnboardingScreen
 import com.shashatarjim.app.ui.screens.SettingsScreen
 import com.shashatarjim.app.ui.screens.TranslateScreen
 import kotlinx.coroutines.launch
@@ -129,6 +130,18 @@ fun MainAppScreen(
         Toast.makeText(context, "تم تشغيل فقاعة شاشة ترجم العائمة", Toast.LENGTH_SHORT).show()
     }
 
+    // Show interactive first-launch onboarding steps with Skip All / Skip Step
+    if (!settings.hasCompletedOnboarding) {
+        OnboardingScreen(
+            hasOverlayPermission = hasOverlayPermission,
+            hasAccessibilityEnabled = hasAccessibilityEnabled,
+            onRequestOverlayPermission = ::requestOverlayPermission,
+            onOpenAccessibilitySettings = ::openAccessibilitySettings,
+            onFinish = { app.preferences.setOnboardingCompleted(true) }
+        )
+        return
+    }
+
     // Force authentic RTL Arabic layout across the entire app
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
@@ -178,6 +191,7 @@ fun MainAppScreen(
                         onPickSource = { pickingSource = true },
                         onPickTarget = { pickingTarget = true },
                         onSwapLanguages = { app.preferences.swapLanguages() },
+                        onSourceFilterModeSelected = { app.preferences.setSourceFilterMode(it) },
                         onModeSelected = { app.preferences.setTranslationMode(it) },
                         onOpenTranslatorTab = { currentTab = AppTab.TRANSLATE }
                     )
@@ -222,6 +236,8 @@ fun MainAppScreen(
                     AppTab.SETTINGS -> SettingsScreen(
                         settings = settings,
                         onUpdateSettings = { app.preferences.updateSettings(it) },
+                        onApplyPreset = { app.preferences.applyOverlayPreset(it) },
+                        onThemeModeSelected = { app.preferences.setThemeMode(it) },
                         onClearCache = { app.translationEngine.clearCache() }
                     )
                 }

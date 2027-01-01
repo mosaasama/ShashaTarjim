@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settings by ShashaApp.instance.preferences.settings.collectAsState()
-            ShashaTarjimTheme(darkTheme = settings.darkTheme) {
+            ShashaTarjimTheme(themeMode = settings.themeMode) {
                 MainAppScreen(
                     hasOverlayPermission = hasOverlayPermission,
                     hasAccessibilityEnabled = hasAccessibilityEnabled,

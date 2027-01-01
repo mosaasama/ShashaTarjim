@@ -57,10 +57,50 @@ class WordOverlayView(
             invalidate()
         }
 
+    var normalBgColorHex: String = "#082F2D"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var normalBorderColorHex: String = "#2DD4BF"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var normalTextColorHex: String = "#FFFFFF"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var slangBgColorHex: String = "#45270A"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var slangBorderColorHex: String = "#F59E0B"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var slangTextColorHex: String = "#FDE68A"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private fun parseColorSafe(hex: String, fallback: Int): Int {
+        return runCatching { Color.parseColor(hex) }.getOrDefault(fallback)
+    }
+
     private val density = context.resources.displayMetrics.density
 
     private val backdropPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(40, 2, 12, 18)
+        color = Color.argb(36, 2, 12, 18)
         style = Paint.Style.FILL
     }
 
@@ -113,12 +153,22 @@ class WordOverlayView(
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backdropPaint)
 
         val alphaInt = (overlayOpacity * 255).toInt().coerceIn(90, 255)
-        fillNormalPaint.color = Color.argb(alphaInt, 8, 47, 45)
-        fillSlangPaint.color = Color.argb(alphaInt, 69, 39, 10)
+        val normalBg = parseColorSafe(normalBgColorHex, Color.rgb(8, 47, 45))
+        val slangBg = parseColorSafe(slangBgColorHex, Color.rgb(69, 39, 10))
+        val normalBorder = parseColorSafe(normalBorderColorHex, Color.parseColor("#2DD4BF"))
+        val slangBorder = parseColorSafe(slangBorderColorHex, Color.parseColor("#F59E0B"))
+        val normalText = parseColorSafe(normalTextColorHex, Color.WHITE)
+        val slangText = parseColorSafe(slangTextColorHex, Color.parseColor("#FDE68A"))
+
+        fillNormalPaint.color = Color.argb(alphaInt, Color.red(normalBg), Color.green(normalBg), Color.blue(normalBg))
+        fillSlangPaint.color = Color.argb(alphaInt, Color.red(slangBg), Color.green(slangBg), Color.blue(slangBg))
+        borderNormalPaint.color = normalBorder
+        borderSlangPaint.color = slangBorder
+        dotPaint.color = slangBorder
 
         val padH = 5f * density
         val padV = 3f * density
-        val radius = 8f * density
+        val radius = 10f * density
 
         for (box in boxes) {
             val left = (box.bounds.left - offsetX - padH).coerceAtLeast(2f)
@@ -156,6 +206,7 @@ class WordOverlayView(
             val targetSize = (boxHeight * 0.56f * fontScale)
                 .coerceIn(10f * density, 20f * density)
             textPaint.textSize = targetSize
+            textPaint.color = if (isSlang) slangText else normalText
 
             val fitted = TextUtils.ellipsize(
                 label,
@@ -170,7 +221,7 @@ class WordOverlayView(
             val drawY = tempRect.centerY() - ((fm.descent + fm.ascent) / 2f)
             canvas.drawText(fitted, drawX, drawY, textPaint)
 
-            // Small golden corner dot indicating a detected colloquial/slang/Iraqi Jilfi expression
+            // Small corner dot indicating a detected colloquial/slang/Iraqi Jilfi expression
             if (isSlang) {
                 canvas.drawCircle(right - 4f * density, top + 4f * density, 3.5f * density, dotPaint)
             }
